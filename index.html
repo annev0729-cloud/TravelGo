@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TravelGo - Planificación de Viajes Inteligente</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Encabezado y Navegación Enfocada (Arquitectura de Información) -->
+  <header class="main-header">
+    <div class="header-container">
+      <div class="brand">
+        <span class="logo-icon" aria-hidden="true">🧭</span>
+        <div>
+          <h1>TravelGo</h1>
+          <p class="tagline">Planificación turística adaptada a ti</p>
+        </div>
+      </div>
+
+      <nav aria-label="Segmentos de viaje" class="segment-nav">
+        <button type="button" class="nav-btn active" data-target="view-estudiantes" aria-pressed="true">
+          🎓 Estudiantes Universitarios
+        </button>
+        <button type="button" class="nav-btn" data-target="view-familias" aria-pressed="false">
+          👨‍👩‍👧‍👦 Familias con Niños
+        </button>
+        <button type="button" class="nav-btn" data-target="view-independientes" aria-pressed="false">
+          🎒 Viajeros Independientes
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Región viva para retroalimentación y confirmaciones (Visibilidad del estado) -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <main class="app-container">
+    <!-- =================================================================== -->
+    <!-- PANTALLA 1: ESTUDIANTES UNIVERSITARIOS                              -->
+    <!-- =================================================================== -->
+    <section id="view-estudiantes" class="view-section active" aria-labelledby="title-estudiantes">
+      <div class="section-header">
+        <h2 id="title-estudiantes">Escapadas y Paquetes Económicos</h2>
+        <p>Filtra por presupuesto en soles, compara opciones y guarda tus favoritos.</p>
+      </div>
+
+      <!-- Buscador y Filtros (Clasificación múltiple) -->
+      <div class="control-bar card">
+        <div class="form-group">
+          <label for="s1-search">Buscar destino</label>
+          <input type="search" id="s1-search" placeholder="Ej. Cusco, Huaraz, Máncora...">
+        </div>
+        <div class="form-group">
+          <label for="s1-budget">Presupuesto máximo (S/)</label>
+          <select id="s1-budget">
+            <option value="9999">Todos los precios</option>
+            <option value="350">Hasta S/ 350</option>
+            <option value="550">Hasta S/ 550</option>
+            <option value="800">Hasta S/ 800</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="s1-location">Región</label>
+          <select id="s1-location">
+            <option value="todas">Todas las regiones</option>
+            <option value="Sierra">Sierra</option>
+            <option value="Costa">Costa</option>
+            <option value="Selva">Selva</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="s1-duration">Duración</label>
+          <select id="s1-duration">
+            <option value="todas">Cualquier duración</option>
+            <option value="2 días">2 días / 1 noche</option>
+            <option value="3 días">3 días / 2 noches</option>
+            <option value="4 días">4 días / 3 noches</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="layout-grid-main">
+        <!-- Columna Principal: Tarjetas de Destinos -->
+        <div>
+          <div id="s1-cards-grid" class="cards-grid"></div>
+        </div>
+
+        <!-- Columna Lateral: Comparación, Favoritos y Asistente IA -->
+        <aside class="sidebar-stack">
+          <!-- Asistente IA Estudiantes -->
+          <div class="card ai-box">
+            <div class="ai-badge-row">
+              <span class="ai-tag">✨ Asistente IA • Recomendador Económico</span>
+            </div>
+            <p class="ai-intro">Obtén una sugerencia optimizada según tu presupuesto actual.</p>
+            <button type="button" id="s1-ai-btn" class="btn-accent full-width">Sugerir destino económico</button>
+            
+            <div id="s1-ai-output" class="ai-response hidden">
+              <p id="s1-ai-text" class="ai-suggestion"></p>
+              <details class="ai-explain">
+                <summary>¿Por qué esta recomendación?</summary>
+                <p id="s1-ai-reason"></p>
+              </details>
+              <div class="ai-controls">
+                <button type="button" id="s1-ai-accept" class="btn-primary btn-sm">Aceptar y guardar</button>
+                <button type="button" id="s1-ai-modify" class="btn-secondary btn-sm">Buscar más barato</button>
+                <button type="button" id="s1-ai-reject" class="btn-ghost btn-sm">Rechazar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comparador de Paquetes -->
+          <div class="card">
+            <div class="panel-header">
+              <h3>Comparador (<span id="s1-compare-count">0</span>/2)</h3>
+              <button type="button" id="s1-clear-compare" class="btn-link">Limpiar</button>
+            </div>
+            <div id="s1-compare-box" class="empty-state">
+              Selecciona hasta 2 paquetes en las tarjetas para comparar precios y beneficios.
+            </div>
+          </div>
+
+          <!-- Favoritos -->
+          <div class="card">
+            <h3>Mis Favoritos (<span id="s1-fav-count">0</span>)</h3>
+            <ul id="s1-fav-list" class="compact-list">
+              <li class="empty-state">Aún no has guardado destinos favoritos.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANTALLA 2: FAMILIAS CON NIÑOS                                      -->
+    <!-- =================================================================== -->
+    <section id="view-familias" class="view-section hidden" aria-labelledby="title-familias">
+      <div class="section-header">
+        <h2 id="title-familias">Viajes Seguros y Cómodos en Familia</h2>
+        <p>Encuentra alojamientos equipados, actividades por edad y organiza tu itinerario.</p>
+      </div>
+
+      <!-- Filtros Familiares -->
+      <div class="control-bar card">
+        <div class="form-group">
+          <label for="s2-location">Destino</label>
+          <select id="s2-location">
+            <option value="todos">Todos los destinos</option>
+            <option value="Paracas">Paracas</option>
+            <option value="Valle Sagrado">Valle Sagrado</option>
+            <option value="Tarapoto">Tarapoto</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="s2-capacity">Capacidad mínima</label>
+          <select id="s2-capacity">
+            <option value="1">Cualquier capacidad</option>
+            <option value="3">3+ personas</option>
+            <option value="4">4+ personas</option>
+            <option value="5">5+ personas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="s2-service">Servicio clave</label>
+          <select id="s2-service">
+            <option value="todos">Todos los servicios</option>
+            <option value="Piscina temperada">Piscina temperada</option>
+            <option value="Zona de juegos">Zona de juegos</option>
+            <option value="Desayuno incluido">Desayuno incluido</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="s2-age">Edad de los niños (Actividades)</label>
+          <select id="s2-age">
+            <option value="todas">Todas las edades</option>
+            <option value="2-5 años">Primera infancia (2-5 años)</option>
+            <option value="6-10 años">Niños (6-10 años)</option>
+            <option value="11+ años">Preadolescentes (11+ años)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="layout-grid-main">
+        <!-- Columna Principal: Alojamientos y Actividades -->
+        <div class="main-stack">
+          <div>
+            <h3 class="sub-heading">Alojamientos Familiares</h3>
+            <div id="s2-lodging-grid" class="cards-grid"></div>
+          </div>
+
+          <div>
+            <h3 class="sub-heading">Actividades Recomendadas por Edad</h3>
+            <div id="s2-activities-grid" class="cards-grid"></div>
+          </div>
+        </div>
+
+        <!-- Columna Lateral: Asistente IA e Itinerario Editable -->
+        <aside class="sidebar-stack">
+          <!-- Asistente IA Familias -->
+          <div class="card ai-box">
+            <div class="ai-badge-row">
+              <span class="ai-tag">✨ Asistente IA • Planificador Familiar</span>
+            </div>
+            <p class="ai-intro">Genera una actividad segura según el grupo de edad seleccionado.</p>
+            <button type="button" id="s2-ai-btn" class="btn-accent full-width">Recomendar actividad familiar</button>
+
+            <div id="s2-ai-output" class="ai-response hidden">
+              <p id="s2-ai-text" class="ai-suggestion"></p>
+              <details class="ai-explain">
+                <summary>¿Por qué esta recomendación?</summary>
+                <p id="s2-ai-reason"></p>
+              </details>
+              <div class="ai-controls">
+                <button type="button" id="s2-ai-accept" class="btn-primary btn-sm">Añadir al itinerario</button>
+                <button type="button" id="s2-ai-modify" class="btn-secondary btn-sm">Cambiar turno</button>
+                <button type="button" id="s2-ai-reject" class="btn-ghost btn-sm">Rechazar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Itinerario Familiar Editable -->
+          <div class="card">
+            <h3>Itinerario Familiar</h3>
+            <form id="s2-itinerary-form" class="inline-form">
+              <input type="text" id="s2-item-name" placeholder="Nueva actividad..." required aria-label="Nombre de actividad">
+              <select id="s2-item-day" aria-label="Día del viaje">
+                <option value="Día 1">Día 1</option>
+                <option value="Día 2">Día 2</option>
+                <option value="Día 3">Día 3</option>
+              </select>
+              <button type="submit" class="btn-primary">Agregar</button>
+            </form>
+            <ul id="s2-itinerary-list" class="editable-list"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANTALLA 3: VIAJEROS INDEPENDIENTES                                 -->
+    <!-- =================================================================== -->
+    <section id="view-independientes" class="view-section hidden" aria-labelledby="title-independientes">
+      <div class="section-header">
+        <h2 id="title-independientes">Explora a tu Ritmo y Controla tus Gastos</h2>
+        <p>Filtra por intereses, arma tu ruta personalizada y lleva el registro de tu presupuesto.</p>
+      </div>
+
+      <!-- Filtros de Intereses -->
+      <div class="control-bar card">
+        <div class="form-group">
+          <label for="s3-interest">Interés principal</label>
+          <select id="s3-interest">
+            <option value="todos">Todos los intereses</option>
+            <option value="Aventura">Aventura y Trekking</option>
+            <option value="Cultura">Cultura e Historia</option>
+            <option value="Gastronomía">Gastronomía Local</option>
+            <option value="Naturaleza">Naturaleza y Fotografía</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="s3-difficulty">Nivel de exigencia</label>
+          <select id="s3-difficulty">
+            <option value="todos">Cualquier nivel</option>
+            <option value="Baja">Baja</option>
+            <option value="Media">Media</option>
+            <option value="Alta">Alta</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="layout-grid-main">
+        <!-- Columna Principal: Destinos y Ruta Editable -->
+        <div class="main-stack">
+          <div>
+            <h3 class="sub-heading">Destinos por Interés</h3>
+            <div id="s3-dest-grid" class="cards-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="panel-header">
+              <h3>Mi Ruta Turística Personalizada</h3>
+              <span class="badge-info">Reordena o elimina paradas</span>
+            </div>
+            <ul id="s3-route-list" class="editable-list"></ul>
+          </div>
+        </div>
+
+        <!-- Columna Lateral: IA de Rutas + Panel de Presupuesto y Gastos -->
+        <aside class="sidebar-stack">
+          <!-- Asistente IA Rutas -->
+          <div class="card ai-box">
+            <div class="ai-badge-row">
+              <span class="ai-tag">✨ Asistente IA • Generador de Rutas</span>
+            </div>
+            <p class="ai-intro">Crea una secuencia lógica de paradas según tu interés elegido.</p>
+            <button type="button" id="s3-ai-btn" class="btn-accent full-width">Generar ruta personalizada</button>
+
+            <div id="s3-ai-output" class="ai-response hidden">
+              <p id="s3-ai-text" class="ai-suggestion"></p>
+              <details class="ai-explain">
+                <summary>¿Por qué esta ruta?</summary>
+                <p id="s3-ai-reason"></p>
+              </details>
+              <div class="ai-controls">
+                <button type="button" id="s3-ai-accept" class="btn-primary btn-sm">Aplicar ruta</button>
+                <button type="button" id="s3-ai-modify" class="btn-secondary btn-sm">Alternar ritmo</button>
+                <button type="button" id="s3-ai-reject" class="btn-ghost btn-sm">Rechazar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel de Presupuesto y Registro de Gastos -->
+          <div class="card">
+            <h3>Control de Presupuesto</h3>
+            <div class="budget-summary">
+              <div class="budget-row">
+                <span>Presupuesto total:</span>
+                <div class="budget-edit">
+                  <span>S/</span>
+                  <input type="number" id="s3-total-budget" value="1200" min="100" step="50" aria-label="Presupuesto total en soles">
+                </div>
+              </div>
+              <div class="budget-row">
+                <span>Gastado:</span>
+                <strong id="s3-spent-amount">S/ 0.00</strong>
+              </div>
+              <div class="budget-row">
+                <span>Disponible:</span>
+                <strong id="s3-remaining-amount" class="text-ok">S/ 1200.00</strong>
+              </div>
+              <div class="progress-bar-bg" aria-hidden="true">
+                <div id="s3-budget-bar" class="progress-bar-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <form id="s3-expense-form" class="stacked-form">
+              <h4>Registrar Nuevo Gasto</h4>
+              <div class="form-group">
+                <label for="s3-exp-desc">Concepto</label>
+                <input type="text" id="s3-exp-desc" placeholder="Ej. Boleto de bus, almuerzo..." required>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="s3-exp-amount">Monto (S/)</label>
+                  <input type="number" id="s3-exp-amount" min="1" step="0.5" placeholder="45" required>
+                </div>
+                <div class="form-group">
+                  <label for="s3-exp-cat">Categoría</label>
+                  <select id="s3-exp-cat">
+                    <option value="Transporte">Transporte</option>
+                    <option value="Alimentación">Alimentación</option>
+                    <option value="Entradas">Entradas</option>
+                    <option value="Alojamiento">Alojamiento</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn-primary full-width">Registrar Gasto</button>
+            </form>
+
+            <ul id="s3-expense-list" class="compact-list mt-1"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="main-footer">
+    <p>TravelGo • Prototipo funcional de HCI & UX Design • Precios referenciales en Soles (PEN)</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
